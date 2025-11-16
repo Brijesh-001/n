@@ -1,0 +1,47 @@
+# ---------------------------------------------------------
+# BAG OF WORDS (BoW) MATRIX – PURE PYTHON ONLY
+# ---------------------------------------------------------
+
+import re
+
+# GIVEN CORPUS
+corpus = [
+    "The cat sat on the mat.",
+    "The dog barked loudly.",
+    "The cat chased the mouse.",
+    "The dog sat near the car.",
+    "The mouse ran quickly."
+]
+
+# ---------------------------------------------------------
+# PREPROCESSING (lowercase + remove punctuation)
+# ---------------------------------------------------------
+def preprocess(sentence):
+    sentence = re.sub(r"[^a-zA-Z\s]", "", sentence)
+    return sentence.lower().split()
+
+processed_sentences = [preprocess(sentence) for sentence in corpus]
+
+# ---------------------------------------------------------
+# BUILD VOCABULARY (sorted for matrix consistency)
+# ---------------------------------------------------------
+vocab = sorted(list({word for sentence in processed_sentences for word in sentence}))
+
+# ---------------------------------------------------------
+# CREATE BoW MATRIX
+# ---------------------------------------------------------
+matrix = []
+
+for sentence in processed_sentences:
+    row = [sentence.count(word) for word in vocab]
+    matrix.append(row)
+
+# ---------------------------------------------------------
+# PRINT MATRIX
+# ---------------------------------------------------------
+print("VOCABULARY:\n", vocab, "\n")
+
+print("BAG OF WORDS MATRIX:\n")
+for row in matrix:
+    print(row)
+

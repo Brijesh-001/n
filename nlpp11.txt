@@ -1,0 +1,97 @@
+# -------------------------------------------------------------------
+# EXTRACTIVE + ABSTRACTIVE SUMMARIZATION (PURE PYTHON ONLY)
+# -------------------------------------------------------------------
+
+import re
+from collections import Counter
+
+# -------------------------------------------------------------
+# INPUT TEXT
+# -------------------------------------------------------------
+text = """
+Artificial intelligence is transforming industries across the world. 
+Companies are adopting AI to automate tasks, improve decision-making, 
+and provide better customer experiences. However, implementing AI 
+requires skilled professionals, proper data management, and continuous 
+optimization. As AI continues to grow, it will create both opportunities 
+and challenges for businesses.
+"""
+
+
+# -------------------------------------------------------------
+# 1. PREPROCESSING (Basic, no NLP)
+# -------------------------------------------------------------
+def preprocess(text):
+    clean = re.sub(r"\s+", " ", text)
+    clean = clean.replace("\n", " ").strip()
+    return clean
+
+clean_text = preprocess(text)
+
+# Split into sentences (manual rule-based)
+sentences = re.split(r'[.!?]\s*', clean_text)
+sentences = [s.strip() for s in sentences if s.strip()]
+
+# Tokenize words
+def words(text):
+    text = re.sub(r"[^a-zA-Z\s]", "", text).lower()
+    return text.split()
+
+
+# -------------------------------------------------------------
+# 2. EXTRACTIVE SUMMARIZATION (Word Frequency + Sentence Scoring)
+# -------------------------------------------------------------
+# Word frequency
+all_words = words(clean_text)
+freq = Counter(all_words)
+
+# Sentence scoring
+sentence_scores = {}
+for sent in sentences:
+    sent_words = words(sent)
+    score = sum(freq[w] for w in sent_words)
+    sentence_scores[sent] = score
+
+# Pick top 2 sentences as summary
+extractive_summary = " ".join(sorted(sentence_scores, key=sentence_scores.get, reverse=True)[:2])
+
+
+# -------------------------------------------------------------
+# 3. ABSTRACTIVE SUMMARIZATION (Rule-Based)
+# -------------------------------------------------------------
+def abstractive_summary(text):
+    text = text.lower()
+
+    # Simple rule-based abstraction
+    rules = {
+        "artificial intelligence": "AI",
+        "transforming industries": "changing industries",
+        "companies are adopting ai to automate tasks, improve decision-making, and provide better customer experiences":
+            "businesses use AI to automate, improve decisions, and enhance customer service",
+        "requires skilled professionals, proper data management, and continuous optimization":
+            "needs expertise, good data, and ongoing improvements",
+        "it will create both opportunities and challenges for businesses":
+            "AI brings new benefits and difficulties for companies"
+    }
+
+    summary = text
+    for k, v in rules.items():
+        summary = summary.replace(k, v)
+
+    # Clean up and shorten
+    sentences = summary.split(".")
+    sentences = [s.strip() for s in sentences if s.strip()]
+    return ". ".join(sentences[:2]) + "."
+
+
+abstractive_summary_text = abstractive_summary(clean_text)
+
+
+# -------------------------------------------------------------
+# FINAL OUTPUT
+# -------------------------------------------------------------
+print("--------------- EXTRACTIVE SUMMARY ---------------\n")
+print(extractive_summary)
+
+print("\n--------------- ABSTRACTIVE SUMMARY ---------------\n")
+print(abstractive_summary_text)

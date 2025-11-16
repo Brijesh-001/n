@@ -1,0 +1,26 @@
+# ------------------------------------------------------------
+# IDENTIFY PRONOUNS & CONJUNCTIONS WITHOUT NLP PACKAGES
+# ------------------------------------------------------------
+
+import re
+
+# Input sentence
+sentence = "Although the team trained hard, they lost the match because they were exhausted."
+
+# Preprocess
+clean_sentence = re.sub(r"[^a-zA-Z\s]", "", sentence).lower()
+tokens = clean_sentence.split()
+
+# Lists of pronouns and conjunctions (manual dictionary)
+pronouns = ["he", "she", "it", "they", "them", "we", "i", "you", "us"]
+conjunctions = ["and", "but", "or", "because", "although", "while", "though", "yet"]
+
+# Identify pronouns and conjunctions
+found_pronouns = [word for word in tokens if word in pronouns]
+found_conjunctions = [word for word in tokens if word in conjunctions]
+
+print("Original Sentence:")
+print(sentence, "\n")
+
+print("Pronouns Found:", found_pronouns)
+print("Conjunctions Found:", found_conjunctions)
